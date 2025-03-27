@@ -30,18 +30,18 @@ router.get("/getOne/:id", async (req, res) => {
       .send({ success: false, message: "Artist not found" });
   }
 });
-
 router.get("/getAll", async (req, res) => {
-  const options = {
-    sort: { createdAt: 1 },
-  };
-  const dataOne = await artist.find(options);
-  if (dataOne) {
-    return res.status(200).send({ success: true, artist: dataOne });
-  } else {
-    return res
-      .status(400)
-      .send({ success: false, message: "Artist not found" });
+  try {
+    const dataOne = await artist.find({}).sort({ createdAt: -1 });
+
+    if (dataOne.length > 0) {
+      return res.status(200).json({ success: true, artist: dataOne });
+    } else {
+      return res.status(404).json({ success: false, message: "No artist found" });
+    }
+  } catch (error) {
+    console.error("Error fetching artist:", error);
+    return res.status(500).json({ success: false, message: "Internal server error" });
   }
 });
 
